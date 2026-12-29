@@ -1,0 +1,24 @@
+services:
+  lingshu-ui-demo:
+    image: lingshu-ui-demo:0.2.0-arm64
+    # 没有预构建镜像时（比如 32 位系统），注释掉上面 image、启用下面 build 本地构建：
+    # build: .
+    container_name: lingshu-ui-demo
+    restart: unless-stopped
+    # 默认只绑本机回环，局域网其他设备打不开。要在局域网看，把 127.0.0.1: 去掉，
+    # 但先想清：这个 demo 没有登录，谁能连上谁就能看和改演示数据。
+    ports:
+      - "127.0.0.1:8765:8765"
+    volumes:
+      - lingshu-ui-demo-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+
+volumes:
+  lingshu-ui-demo-data:

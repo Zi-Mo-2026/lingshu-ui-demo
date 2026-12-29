@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4efe4">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131a17">
+  <meta name="description" content="灵枢记忆工作台 UI demo：简易与极客双模式，合成演示数据。">
+  <title>灵枢 · 记忆工作台（UI demo）</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23175c4c'/%3E%3Cpath d='M16 6v20M9 11c4 3 10 3 14 0M9 21c4-3 10-3 14 0' stroke='%23f4efe4' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到内容</a>
+  <div id="app" aria-busy="true" aria-label="正在打开记忆工作台">
+    <div class="boot" aria-hidden="true">
+      <div class="skeleton" style="height:44px;width:180px"></div>
+      <div class="skeleton" style="height:120px"></div>
+      <div class="skeleton" style="height:88px"></div>
+      <div class="skeleton" style="height:88px"></div>
+    </div>
+  </div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <noscript>这个 demo 需要浏览器启用 JavaScript。</noscript>
+</body>
+</html>

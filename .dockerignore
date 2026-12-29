@@ -1,0 +1,9 @@
+*.tar
+*.tar.gz
+*.zip
+data/
+__pycache__/
+tests/
+scripts/
+部署说明.md
+README.md
