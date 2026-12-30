@@ -277,7 +277,7 @@ function render() {
       <header class="topbar">
         <div><h1>${esc(geekTitle)}</h1><div class="sub">${esc(sub)}</div></div>
         <label class="searchbox">${icon("search", 17)}
-          <input id="global-search" type="text" placeholder="搜索原话、人物或标签" value="${esc(query)}" maxlength="256" aria-label="搜索记忆">
+          <input id="global-search" type="text" enterkeyhint="search" placeholder="搜索原话、人物或标签" value="${esc(query)}" maxlength="256" aria-label="搜索记忆">
           <kbd>/</kbd>
         </label>
       </header>
@@ -301,7 +301,7 @@ function render() {
   });
   const gs = $("#global-search");
   gs.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") { query = gs.value.trim(); go("search", { focus: false }); }
+    if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) { query = gs.value.trim(); go("search", { focus: false }); }
   });
   PAGES[view] ? PAGES[view]() : PAGES.today();
 }
@@ -398,7 +398,7 @@ const PAGES = {
       </section>
       <div style="margin-top:16px">${stats}</div>
       <h2 class="section-title">最近记住的 <span class="muted">新的在上面，点标题看来源</span></h2>
-      ${state.memories.length ? state.memories.map(memoryCard).join("") : `<div class="empty"><b>还没有记忆</b>点「记一句」写下第一条。</div>`}`;
+      ${state.memories.length ? state.memories.map(memoryCard).join("") : `<div class="empty"><b>还没有记忆</b>写下第一条，之后这里会按时间摆出来。<br><button class="btn primary" data-go="write">记一句</button></div>`}`;
     el.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => go(b.dataset.go)));
     bindMemoryCards();
   },
@@ -410,16 +410,16 @@ const PAGES = {
         <p class="muted small">像跟人说话一样写就行。人物和标签可不填，之后能补。</p>
         <div id="write-error"></div>
         <div class="field"><label class="flabel" for="w-title">一句话标题</label>
-          <input id="w-title" type="text" maxlength="80" placeholder="例：周五和阿青对活动海报" required aria-describedby="w-title-error">
+          <input id="w-title" type="text" enterkeyhint="next" maxlength="80" placeholder="例：周五和阿青对活动海报" required aria-describedby="w-title-error">
           <p class="field-error" id="w-title-error" hidden>标题要写，一句话就行。</p></div>
         <div class="field"><label class="flabel" for="w-body">内容<span class="hint">把原话或事实写清，灵枢会带着来源保存，不会自己改写成结论。</span></label>
           <textarea id="w-body" maxlength="2000" placeholder="例：阿青说海报初稿好了，下一步只看配色和字号。" required aria-describedby="w-body-error"></textarea>
           <p class="field-error" id="w-body-error" hidden>内容要写，把原话或事实写清。</p></div>
         <div class="grid cols-2">
           <div class="field"><label class="flabel" for="w-people">提到的人（可选）</label>
-            <input id="w-people" type="text" placeholder="多人用逗号分开"></div>
+            <input id="w-people" type="text" enterkeyhint="next" placeholder="多人用逗号分开"></div>
           <div class="field"><label class="flabel" for="w-tags">标签（可选）</label>
-            <input id="w-tags" type="text" placeholder="例：活动，设计"></div>
+            <input id="w-tags" type="text" enterkeyhint="done" placeholder="例：活动，设计"></div>
         </div>
         <div class="actions"><button class="btn primary" type="submit" id="w-submit">${icon("pen", 17)} 记住</button></div>
       </form>`;
@@ -466,14 +466,16 @@ const PAGES = {
     $("#page").innerHTML = `
       <form id="search-form" class="card">
         <label class="flabel" for="s-q">搜原话、人物或标签</label>
-        <div style="display:flex;gap:10px;flex-wrap:wrap"><input id="s-q" type="text" value="${esc(query)}" placeholder="例：阿青 / 番茄 / 读书会" maxlength="256" style="flex:1;min-width:200px">
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><input id="s-q" type="text" enterkeyhint="search" value="${esc(query)}" placeholder="例：阿青 / 番茄 / 读书会" maxlength="256" style="flex:1;min-width:200px">
         <button class="btn primary" type="submit" style="flex:none">${icon("search", 17)} 搜索</button>
         ${query ? `<button class="btn" type="button" id="s-clear" style="flex:none">清除</button>` : ""}</div>
         ${isGeek() ? `<p class="small muted" style="margin:10px 0 0">极客口径：召回预算 ${state.config.recall_budget} 字 · 证据级别 ${esc(state.config.evidence_level)} · 联想 ${state.config.association_hops} 跳。结果带来源与可信状态，不把待复核说成事实。</p>` : ""}
       </form>
       <h2 class="section-title" aria-live="polite">${q ? `「${esc(query)}」找到 ${hits.length} 条` : "全部记忆"}</h2>
-      ${hits.length ? hits.map(memoryCard).join("") : `<div class="empty"><b>没找到</b>换个词试试，或去「记一句」补上。</div>`}`;
+      ${hits.length ? hits.map(memoryCard).join("") : `<div class="empty"><b>没找到</b>换个词试试，或把这件事记下来。<br><button class="btn" data-go="write">记一句</button></div>`}`;
     $("#search-form").addEventListener("submit", (e) => { e.preventDefault(); query = $("#s-q").value.trim(); render(); });
+    $("#s-q").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.isComposing || e.keyCode === 229)) e.preventDefault(); });
+    document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => go(b.dataset.go)));
     $("#s-clear")?.addEventListener("click", () => { query = ""; render(); $("#s-q")?.focus(); });
     bindMemoryCards();
   },
@@ -489,11 +491,11 @@ const PAGES = {
           <p>${esc(p.body)}</p>
           <p class="small muted">依据：${esc(p.evidence)}</p>
           <div class="actions">
-            <button class="btn primary" data-decide="approve" data-id="${esc(p.id)}">${icon("check", 17)} 是的，记住</button>
+            <button class="btn" data-decide="approve" data-id="${esc(p.id)}">${icon("check", 17)} 是的，记住</button>
             <button class="btn" data-decide="reject" data-id="${esc(p.id)}">不是，别记</button>
           </div>
         </article>`).join("")
-      : `<div class="empty"><b>都处理完了</b>新的拿不准事项会出现在这里，不会偷偷记下。</div>`;
+      : `<div class="empty"><b>都处理完了</b>新的拿不准事项会出现在这里，不会偷偷记下。<br><button class="btn" data-go="today">回今天看看</button></div>`;
     document.querySelectorAll("[data-decide]").forEach((b) =>
       b.addEventListener("click", () => withBusy(b, "处理中…", async () => {
         try {
@@ -502,6 +504,7 @@ const PAGES = {
           render(); toast(b.dataset.decide === "approve" ? "已记住" : "已丢弃，不会再提");
         } catch (e) { toast(e.message); }
       })));
+    document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => go(b.dataset.go)));
   },
 
   settings() { isGeek() ? geekSettings() : simpleSettings(); },
@@ -541,7 +544,7 @@ const GEEK_PAGES = {
   ], "部件开关在全部设置里，简易模式只露自动记录与提醒。"),
   diagnostics: () => `<div class="card"><h2>诊断</h2>
     <dl class="kv">
-      <dt>服务</dt><dd>lingshu-ui-demo 0.2.0（演示服务，非灵枢本体）</dd>
+      <dt>服务</dt><dd>lingshu-ui-demo 0.2.1（演示服务，非灵枢本体）</dd>
       <dt>资料库路径</dt><dd><code>${esc(state.config.library_path)}</code></dd>
       <dt>监听</dt><dd><code>${esc(state.config.listen_host)}:${state.config.listen_port}</code>（容器内；对外由 Docker 映射决定）</dd>
       <dt>授权范围</dt><dd>${esc({ local: "仅本机", lan: "局域网", readonly: "只读分享" }[state.config.access_scope])}</dd>
@@ -577,6 +580,26 @@ for (const [key, fn] of Object.entries(GEEK_PAGES)) {
 }
 
 /* ---------------- 设置：简易 ---------------- */
+/* Switch 拨即生效，不进保存表单（kd-ui EP25） */
+function bindInstantSwitches(pairs, msgSel) {
+  pairs.forEach(([id, key, label]) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("change", async () => {
+      const want = el.checked;
+      el.disabled = true;
+      try {
+        const r = await api("/api/config", { method: "POST", body: JSON.stringify({ config: { [key]: want } }) });
+        state.config = r.config;
+        toast(`${label}已${want ? "打开" : "关闭"}`);
+      } catch (e) {
+        el.checked = !want;
+        toast(e.message);
+      } finally { el.disabled = false; }
+    });
+  });
+}
+
 function switchRow(id, label, hint, checked) {
   return `<div class="switch-row"><div class="grow"><b>${esc(label)}</b><div class="small muted">${esc(hint)}</div></div>
     <label class="switch"><input type="checkbox" id="${id}" ${checked ? "checked" : ""} aria-label="${esc(label)}"><span class="track"></span></label></div>`;
@@ -607,7 +630,6 @@ function simpleSettings() {
       ${switchRow("s-remind", "到期提醒", "提醒前会再核对有没有取消或改期", c.reminders)}
       <div id="settings-msg"></div>
       <div class="actions">
-        <button class="btn primary" id="s-save">保存</button>
         <button class="btn" id="s-export">导出配置备份</button>
         <button class="btn ghost" id="s-geek">需要全部参数？切到极客模式</button>
       </div>
@@ -617,9 +639,7 @@ function simpleSettings() {
       <h2>数据在哪</h2>
       <p class="muted">演示数据存在这台机器的 Docker 数据卷里，不上传。删容器不会删数据卷；想彻底清掉，部署说明里有命令。</p>
     </div>`;
-  $("#s-save").addEventListener("click", (e) => withBusy(e.currentTarget, "保存中…", () => saveConfig({
-    auto_record: $("#s-auto").checked, reminders: $("#s-remind").checked,
-  }, "#settings-msg")));
+  bindInstantSwitches([["s-auto", "auto_record", "自动记录"], ["s-remind", "reminders", "到期提醒"]], "#settings-msg");
   $("#s-export").addEventListener("click", exportConfig);
   $("#s-geek").addEventListener("click", (e) => switchMode("geek", e.currentTarget));
   bindAppearanceCard();
@@ -647,7 +667,7 @@ function geekSettings() {
         `<select id="g-host"><option value="127.0.0.1" ${c.listen_host === "127.0.0.1" ? "selected" : ""}>127.0.0.1（只本机，推荐）</option>
          <option value="0.0.0.0" ${c.listen_host === "0.0.0.0" ? "selected" : ""}>0.0.0.0（局域网可达）</option></select>`)}
       ${dangerField("g-port", "监听端口", "改完必须同步改 docker-compose 的端口映射，不然页面打不开。演示服务实际端口由容器环境变量决定，这里改的是配置记录。",
-        `<input id="g-port" type="number" min="1024" max="65535" value="${c.listen_port}">`)}
+        `<input id="g-port" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="next" value="${c.listen_port}">`)}
       ${dangerField("g-scope", "授权范围", "扩大范围等于让更多人或程序能读记忆。只读分享也不能撤回已经看过的内容。",
         `<select id="g-scope">
            <option value="local" ${c.access_scope === "local" ? "selected" : ""}>仅本机</option>
@@ -660,9 +680,9 @@ function geekSettings() {
       <h2>召回与证据</h2>
       <div class="grid cols-2">
         <div class="field"><label class="flabel" for="g-budget">召回预算（字）<span class="hint">500–32000。太小漏召回，太大每轮烧上下文。</span></label>
-          <input id="g-budget" type="number" min="500" max="32000" step="500" value="${c.recall_budget}"></div>
+          <input id="g-budget" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="next" value="${c.recall_budget}"></div>
         <div class="field"><label class="flabel" for="g-half">热度半衰期（天）<span class="hint">1–365。只影响排序，不影响真假。</span></label>
-          <input id="g-half" type="number" min="1" max="365" value="${c.heat_half_life_days}"></div>
+          <input id="g-half" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="next" value="${c.heat_half_life_days}"></div>
         <div class="field"><label class="flabel" for="g-evidence">证据核验级别</label>
           <select id="g-evidence">
             <option value="loose" ${c.evidence_level === "loose" ? "selected" : ""}>宽松</option>
@@ -689,6 +709,7 @@ function geekSettings() {
     </div>
   </form>`;
 
+  bindInstantSwitches([["g-auto", "auto_record", "自动记录"], ["g-remind", "reminders", "到期提醒"]], "#settings-msg");
   $("#geek-form").addEventListener("submit", (e) => {
     e.preventDefault();
     withBusy($("#g-save"), "保存中…", () => saveConfig({
@@ -700,8 +721,6 @@ function geekSettings() {
       heat_half_life_days: Number($("#g-half").value),
       evidence_level: $("#g-evidence").value,
       association_hops: Number($("#g-hops").value),
-      auto_record: $("#g-auto").checked,
-      reminders: $("#g-remind").checked,
     }, "#settings-msg"));
   });
   bindAppearanceCard();
@@ -710,9 +729,10 @@ function geekSettings() {
     const d = showDialog(`
       <h2 id="dialog-title">清空演示数据？</h2>
       <p>会删掉你在这个 demo 里记的内容和模式选择，回到首次打开。输入 <code>RESET</code> 确认。</p>
-      <input id="reset-word" type="text" autocomplete="off" placeholder="RESET">
+      <input id="reset-word" type="text" autocomplete="off" placeholder="RESET" enterkeyhint="done">
+      <p class="small muted" id="reset-hint">输入 RESET 后，「确认清空」按钮才会可用。</p>
       <div class="actions">
-        <button class="btn danger" id="reset-yes" disabled>确认清空</button>
+        <button class="btn danger" id="reset-yes" disabled aria-describedby="reset-hint">确认清空</button>
         <button class="btn" data-close>取消</button>
       </div>`);
     $("#reset-word").addEventListener("input", (e) => { $("#reset-yes").disabled = e.target.value !== "RESET"; });
