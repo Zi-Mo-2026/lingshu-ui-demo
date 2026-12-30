@@ -118,7 +118,7 @@ const mode = () => state.config.mode;
 const isGeek = () => mode() === "geek";
 
 /* 主题：默认跟随系统，用户切换后记在 localStorage（纯界面偏好，不进后端） */
-const SKINS = [["songjian", "松笺档案", "#f6f1e3"], ["moye", "墨夜", "#16130f"], ["terminal", "终端", "#0c1210"]];
+const SKINS = [["songjian", "松笺档案", "#f6f1e3"], ["moye", "墨夜", "#16130f"], ["terminal", "终端", "#0c1210"], ["clay", "陶土纸面", "#f5f0e8"]];
 const skin = () => document.documentElement.dataset.skin || "songjian";
 function setSkin(next) {
   document.documentElement.dataset.skin = next;
@@ -276,6 +276,9 @@ function render() {
           <button data-mode="simple" class="${!isGeek() ? "active" : ""}" aria-pressed="${!isGeek()}">简易</button>
           <button data-mode="geek" class="${isGeek() ? "active" : ""}" aria-pressed="${isGeek()}">极客</button>
         </div>
+        <div class="theme-row"><span>皮肤</span>
+          <button class="theme-btn" id="skin-cycle" aria-label="切换皮肤，当前${SKINS.find(([k]) => k === skin())[1]}">${SKINS.find(([k]) => k === skin())[1]}</button>
+        </div>
         <div class="theme-row"><span>外观</span>
           <button class="theme-btn" id="theme-toggle" aria-label="切换到${isDark() ? "浅色" : "深色"}模式">${icon(isDark() ? "sun" : "moon", 17)} ${isDark() ? "浅色" : "深色"}</button>
         </div>
@@ -304,6 +307,10 @@ function render() {
     b.addEventListener("click", () => switchMode(b.dataset.mode, b)));
   $("#nav-more")?.addEventListener("click", openMoreNav);
   $("#theme-toggle")?.addEventListener("click", toggleTheme);
+  $("#skin-cycle")?.addEventListener("click", () => {
+    const i = SKINS.findIndex(([k]) => k === skin());
+    setSkin(SKINS[(i + 1) % SKINS.length][0]);
+  });
   $("#banner-close")?.addEventListener("click", () => {
     sessionStorage.setItem("lingshu-demo-banner", "hidden");
     render();
@@ -553,7 +560,7 @@ const GEEK_PAGES = {
   ], "部件开关在全部设置里，简易模式只露自动记录与提醒。"),
   diagnostics: () => `<div class="card"><h2>诊断</h2>
     <dl class="kv">
-      <dt>服务</dt><dd>lingshu-ui-demo 0.2.2（演示服务，非灵枢本体）</dd>
+      <dt>服务</dt><dd>lingshu-ui-demo 0.2.3（演示服务，非灵枢本体）</dd>
       <dt>资料库路径</dt><dd><code>${esc(state.config.library_path)}</code></dd>
       <dt>监听</dt><dd><code>${esc(state.config.listen_host)}:${state.config.listen_port}</code>（容器内；对外由 Docker 映射决定）</dd>
       <dt>授权范围</dt><dd>${esc({ local: "仅本机", lan: "局域网", readonly: "只读分享" }[state.config.access_scope])}</dd>
@@ -620,7 +627,7 @@ function appearanceCard() {
     <h2>外观与模式</h2>
     <div class="switch-row"><div class="grow"><b>深色模式</b><div class="small muted">默认跟随系统，手动切换后记住你的选择</div></div>
       <button class="btn" id="appearance-theme">${icon(isDark() ? "sun" : "moon", 17)} 切到${isDark() ? "浅色" : "深色"}</button></div>
-    <div class="switch-row"><div class="grow"><b>皮肤</b><div class="small muted">松笺档案 / 墨夜 / 终端，换皮不丢数据</div>
+    <div class="switch-row"><div class="grow"><b>皮肤</b><div class="small muted">松笺档案 / 墨夜 / 终端 / 陶土纸面，换皮不丢数据</div>
       <div class="skin-row" role="group" aria-label="选择皮肤">${SKINS.map(([k, label, dot]) =>
         `<button class="skin-btn" data-skin-pick="${k}" aria-pressed="${skin() === k}"><span class="skin-dot" style="background:${dot}"></span>${label}</button>`).join("")}</div></div></div>
     <div class="switch-row"><div class="grow"><b>当前模式</b><div class="small muted">${isGeek() ? "极客模式：全部页面与参数" : "简易模式：只露必须项"}，切换不丢数据</div></div>

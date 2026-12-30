@@ -285,3 +285,28 @@ h1,h2,.brand b,.stat-num{font-family:var(--font-display)}
 :root[data-skin="terminal"] body{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"PingFang SC","Microsoft YaHei",monospace}
 :root[data-skin="terminal"] .memory{border-bottom-style:solid}
 :root[data-skin="terminal"] .badge,:root[data-skin="terminal"] .tag,:root[data-skin="terminal"] .nav-item .count{border-radius:2px}
+/* 陶土纸面（Claude Desktop 风）：暖米底、陶土橙、衬线标题、大圆角 */
+:root[data-skin="clay"]:not([data-theme="dark"]){
+  --radius-sm:12px; --radius-md:16px; --radius-lg:20px;
+  --color-bg:#f5f0e8; --color-surface:#fdfcf9; --color-surface-2:#efe9dd; --color-surface-3:#e6ddcb;
+  --color-text:#2b2620; --color-text-2:#574f43; --color-muted:#6f6455;
+  --color-primary:#b5542f; --color-primary-hover:#c15f3c; --color-on-primary:#fff8f2; --color-primary-soft:#f5e3d7;
+  --color-accent:#b5542f; --color-accent-soft:#f5e3d7;
+  --color-border:rgba(111,90,64,.36); --color-border-soft:rgba(111,90,64,.18); --color-ring:#c15f3c;
+  --color-rail:#f0eadd; --color-topbar:rgba(245,240,232,.94);
+}
+:root[data-skin="clay"] .memory{border-bottom-style:solid}
+/* 陶土纸面深色：暖棕黑底、陶土橙提亮 */
+:root[data-skin="clay"][data-theme="dark"]{
+  color-scheme:dark;
+  --radius-sm:12px; --radius-md:16px; --radius-lg:20px;
+  --color-bg:#211d19; --color-surface:#2a2520; --color-surface-2:#342d26; --color-surface-3:#40372d;
+  --color-text:#f0e8dc; --color-text-2:#cdbfa9; --color-muted:#ab9c86;
+  --color-primary:#e08a63; --color-primary-hover:#eda07c; --color-on-primary:#2a160c; --color-primary-soft:#3d2a20;
+  --color-accent:#e08a63; --color-accent-soft:#3d2a20;
+  --color-warning:#eec27f; --color-warning-soft:#38301c;
+  --color-danger:#f0a49c; --color-danger-soft:#3d2321;
+  --color-border:rgba(205,191,169,.34); --color-border-soft:rgba(205,191,169,.18); --color-ring:#eda07c;
+  --color-rail:#26211c; --color-topbar:rgba(33,29,25,.94);
+  --color-toast-bg:#f0e8dc; --color-toast-text:#211d19;
+}
