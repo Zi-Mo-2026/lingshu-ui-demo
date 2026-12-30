@@ -22,10 +22,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT.parent / "lingshu-ui-demo-0.2.1-arm64.tar.gz"
+OUT = ROOT.parent / "lingshu-ui-demo-0.2.2-arm64.tar.gz"
 BASE_REPO = "library/python"
 BASE_TAG = "3.12-alpine"
-IMAGE_TAGS = ["lingshu-ui-demo:0.2.1-arm64", "lingshu-ui-demo:latest"]
+IMAGE_TAGS = ["lingshu-ui-demo:0.2.2-arm64", "lingshu-ui-demo:latest"]
 REGISTRY = "https://registry-1.docker.io/v2"
 
 
@@ -121,7 +121,7 @@ def main() -> None:
     cfg["Volumes"] = {"/data": {}}
     cfg["Labels"] = {
         "org.opencontainers.image.title": "lingshu-ui-demo",
-        "org.opencontainers.image.version": "0.2.1",
+        "org.opencontainers.image.version": "0.2.2",
         "org.opencontainers.image.description": "灵枢 UI demo（简易/极客双模式，合成数据）",
         "lingshu-ui-demo.base": f"python:{BASE_TAG}@{base_digest}",
     }
@@ -165,7 +165,7 @@ def main() -> None:
             "Layers": layer_paths,
         }]).encode())
         add_bytes("repositories", json.dumps({
-            "lingshu-ui-demo": {"0.2.1-arm64": layers[-1][0].split(":")[1],
+            "lingshu-ui-demo": {"0.2.2-arm64": layers[-1][0].split(":")[1],
                                 "latest": layers[-1][0].split(":")[1]}
         }).encode())
 

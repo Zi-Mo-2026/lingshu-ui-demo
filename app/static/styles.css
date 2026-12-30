@@ -232,3 +232,56 @@ dialog h2{margin:0 40px 8px 0;font-size:20px;line-height:1.4}
 }
 
 @media (prefers-reduced-transparency:reduce){.topbar{background:var(--color-bg);backdrop-filter:none}}
+
+/* ---- 皮肤个性化（v0.3 预览）：骨架去模板化 + token 换皮 ---- */
+:root{--font-display:"Songti SC","STSong","Noto Serif CJK SC","SimSun",serif}
+h1,h2,.brand b,.stat-num{font-family:var(--font-display)}
+/* 记忆列表：分隔线代替卡片框 */
+.memory{border:0;border-bottom:1px dashed var(--color-border);border-radius:0;background:transparent;padding:16px 4px;margin-bottom:0}
+.memory:hover{border-bottom-color:var(--color-primary-hover)}
+.memory-title::after{border-radius:0}
+.memory:has(.memory-title:focus-visible){outline-offset:4px}
+/* 皮肤选择器 */
+.skin-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+.skin-btn{display:flex;align-items:center;gap:9px;min-height:var(--tap);border:1px solid var(--color-border-soft);background:var(--color-surface);border-radius:var(--radius-sm);padding:8px 14px;font-weight:650}
+.skin-btn[aria-pressed="true"]{border-color:var(--color-primary);color:var(--color-primary)}
+.skin-dot{width:18px;height:18px;border-radius:50%;flex:none;border:1px solid var(--color-border)}
+/* 松笺档案（默认浅色强化）：米纸、墨字、印章红点缀 */
+:root[data-skin="songjian"]:not([data-theme="dark"]){
+  --color-bg:#f6f1e3; --color-surface:#fdfaf1; --color-surface-2:#efe7d3; --color-surface-3:#e6dabf;
+  --color-text:#26221a; --color-text-2:#4a4436; --color-muted:#5d5646;
+  --color-primary:#1d4d3b; --color-primary-hover:#27634c; --color-primary-soft:#e3ecdf;
+  --color-accent:#b03a2e; --color-accent-soft:#f7e6e0;
+  --color-rail:#f1ead8; --color-topbar:rgba(246,241,227,.94);
+}
+/* 墨夜：暖黑底、低饱和青、琥珀点缀 */
+:root[data-skin="moye"]{
+  color-scheme:dark;
+  --color-bg:#16130f; --color-surface:#1f1b16; --color-surface-2:#292219; --color-surface-3:#332a1e;
+  --color-text:#ece4d4; --color-text-2:#c9bda6; --color-muted:#a99a80;
+  --color-primary:#8fc7a8; --color-primary-hover:#a8d8bc; --color-on-primary:#14201a; --color-primary-soft:#22302a;
+  --color-accent:#e0a458; --color-accent-soft:#38291a;
+  --color-warning:#e8bc7a; --color-warning-soft:#38301c;
+  --color-danger:#eda198; --color-danger-soft:#3d2321;
+  --color-border:rgba(201,189,166,.34); --color-border-soft:rgba(201,189,166,.18); --color-ring:#a8d8bc;
+  --color-rail:#1a1712; --color-topbar:rgba(22,19,15,.94);
+  --color-toast-bg:#ece4d4; --color-toast-text:#16130f;
+}
+/* 终端：等宽、直角、细线网格、磷光绿 */
+:root[data-skin="terminal"]{
+  color-scheme:dark;
+  --font-display:ui-monospace,"SF Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;
+  --radius-sm:2px; --radius-md:3px; --radius-lg:4px;
+  --color-bg:#0c1210; --color-surface:#101915; --color-surface-2:#16211b; --color-surface-3:#1d2b23;
+  --color-text:#d7e8dc; --color-text-2:#a9c4b2; --color-muted:#87a391;
+  --color-primary:#7ee2a8; --color-primary-hover:#9df0bd; --color-on-primary:#0a1a10; --color-primary-soft:#17301f;
+  --color-accent:#ffd479; --color-accent-soft:#33290f;
+  --color-warning:#ffd479; --color-warning-soft:#33290f;
+  --color-danger:#ff9d94; --color-danger-soft:#3a1d1a;
+  --color-border:rgba(126,226,168,.38); --color-border-soft:rgba(126,226,168,.20); --color-ring:#7ee2a8;
+  --color-rail:#0e1512; --color-topbar:rgba(12,18,16,.94);
+  --color-toast-bg:#d7e8dc; --color-toast-text:#0c1210;
+}
+:root[data-skin="terminal"] body{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"PingFang SC","Microsoft YaHei",monospace}
+:root[data-skin="terminal"] .memory{border-bottom-style:solid}
+:root[data-skin="terminal"] .badge,:root[data-skin="terminal"] .tag,:root[data-skin="terminal"] .nav-item .count{border-radius:2px}

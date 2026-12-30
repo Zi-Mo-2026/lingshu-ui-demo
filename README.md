@@ -33,7 +33,7 @@ node --check app/static/app.js
 部署见包根目录《部署说明.md》。简版：
 
 ```bash
-docker load -i ../lingshu-ui-demo-0.2.1-arm64.tar.gz
+docker load -i ../lingshu-ui-demo-0.2.2-arm64.tar.gz
 docker compose up -d
 curl http://127.0.0.1:8765/healthz
 ```

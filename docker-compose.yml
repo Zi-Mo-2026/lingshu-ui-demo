@@ -1,6 +1,6 @@
 services:
   lingshu-ui-demo:
-    image: lingshu-ui-demo:0.2.1-arm64
+    image: lingshu-ui-demo:0.2.2-arm64
     # 没有预构建镜像时（比如 32 位系统），注释掉上面 image、启用下面 build 本地构建：
     # build: .
     container_name: lingshu-ui-demo

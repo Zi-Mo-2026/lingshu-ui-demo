@@ -206,7 +206,7 @@ def danger_changes(new: dict, old: dict) -> list[str]:
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "LingshuUIDemo/0.2.1"
+    server_version = "LingshuUIDemo/0.2.2"
 
     def log_message(self, fmt, *args):  # 保持日志干净，只留一行启动信息
         pass
@@ -240,7 +240,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         path = urlparse(self.path).path
         if path == "/healthz":
-            return self.send_json({"ok": True, "service": "lingshu-ui-demo", "version": "0.2.1"})
+            return self.send_json({"ok": True, "service": "lingshu-ui-demo", "version": "0.2.2"})
         if path == "/api/state":
             with LOCK:
                 return self.send_json(load_state())
